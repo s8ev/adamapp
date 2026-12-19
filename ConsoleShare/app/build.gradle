@@ -2,7 +2,9 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'jp.consoleshare.app'
-    compileSdk 36
+    compileSdk {
+        version = release(36) { it.minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId 'jp.consoleshare.app'
         minSdk 36
