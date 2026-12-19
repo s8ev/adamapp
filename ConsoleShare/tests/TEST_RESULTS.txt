@@ -1,0 +1,10 @@
+PASS: HTTP response forwarded
+PASS: HTTP absolute URL rewritten
+PASS: CONNECT established
+PASS: CONNECT header terminator
+PASS: CONNECT bidirectional data
+PASS: unsupported port rejected
+
+Scope: Java relay smoke tests on local loopback; no external network used.
+Android SDK build/APK: NOT RUN (SDK unavailable).
+Android device / PS5 connection: NOT RUN.
