@@ -91,7 +91,12 @@ public final class MainActivity extends Activity {
         password=randomPassword();
         try {
             SparseIntArray channels=new SparseIntArray(); channels.put(SoftApConfiguration.BAND_2GHZ,0);
-            SoftApConfiguration config=new SoftApConfiguration.Builder().setWifiSsid(WifiSsid.fromBytes(ssid.getBytes(StandardCharsets.UTF_8))).setPassphrase(password,SoftApConfiguration.SECURITY_TYPE_WPA2_PSK).setChannels(channels).build();
+            SoftApConfiguration.Builder builder=new SoftApConfiguration.Builder().setPassphrase(password,SoftApConfiguration.SECURITY_TYPE_WPA2_PSK).setChannels(channels);
+            // Custom SSID is a public API on newer Android releases. On Android 16.0,
+            // let the system pick the SSID and display the actual name in onStarted.
+            try { SoftApConfiguration.Builder.class.getMethod("setWifiSsid", WifiSsid.class).invoke(builder, WifiSsid.fromBytes(ssid.getBytes(StandardCharsets.UTF_8))); }
+            catch (ReflectiveOperationException | SecurityException e) { /* framework-provided SSID */ }
+            SoftApConfiguration config=builder.build();
             wifi.startLocalOnlyHotspotWithConfiguration(config,getMainExecutor(),new WifiManager.LocalOnlyHotspotCallback(){
                 @Override public void onStarted(WifiManager.LocalOnlyHotspotReservation r){ if(token!=generation||destroyed){r.close();return;} reservation=r; SoftApConfiguration actual=r.getSoftApConfiguration(); if(actual.getWifiSsid()!=null)ssid=new String(actual.getWifiSsid().getBytes(),StandardCharsets.UTF_8); password=actual.getPassphrase(); if(actual.isHiddenSsid()||password==null){reset("安全なWi-Fiを作れませんでした","通常のテザリングを試してください。");return;} ssidText.setText(ssid); passText.setText(password); findHotspot(before,token,0); }
                 @Override public void onStopped(){if(token==generation)reset("Wi-Fiが停止しました","もう一度開始してください。");}
